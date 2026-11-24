@@ -7,6 +7,8 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.tree import DecisionTreeRegressor, DecisionTreeClassifier
 from sklearn.dummy import DummyRegressor, DummyClassifier
 from sklearn.metrics import mean_absolute_error, f1_score
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeRegressor
 
 
 def train_regression(df, feature_cols, target_col="altitude_1"):
@@ -117,3 +119,43 @@ def train_classification(df, feature_cols, target_col="altitude_1"):
     }
 
     return results
+
+
+def plot_overfitting(X_train, y_train, X_test, y_test):
+    """Обучает деревья разной глубины и строит кривые обучения."""
+    depths = [1, 2, 4, 8, 16, None]
+    train_mae = []
+    test_mae = []
+
+    print("Обучение деревьев разной глубины...")
+    for depth in depths:
+        # Создаем и обучаем дерево
+        tree = DecisionTreeRegressor(max_depth=depth, random_state=42)
+        tree.fit(X_train, y_train)
+
+        # Считаем MAE на train и test
+        tr_mae = mean_absolute_error(y_train, tree.predict(X_train))
+        te_mae = mean_absolute_error(y_test, tree.predict(X_test))
+
+        train_mae.append(tr_mae)
+        test_mae.append(te_mae)
+        print(f"Глубина {depth}: Train MAE = {tr_mae:.2f}, Test MAE = {te_mae:.2f}")
+
+    # Строим график
+    fig, ax = plt.subplots(figsize=(10, 6))
+    x_labels = [str(d) if d else "Без огр." for d in depths]
+
+    ax.plot(x_labels, train_mae, marker="o", label="Обучающая часть", color="blue")
+    ax.plot(x_labels, test_mae, marker="s", label="Тестовая часть", color="red")
+
+    ax.set_xlabel("Глубина дерева")
+    ax.set_ylabel("MAE (ошибка)")
+    ax.set_title("Переобучение дерева решений")
+    ax.legend()
+    ax.grid(True)
+
+    plt.tight_layout()
+    plt.savefig("../plots/18_overfitting.png", dpi=150)
+    plt.show()
+
+    return depths, train_mae, test_mae
