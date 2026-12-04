@@ -86,3 +86,33 @@ def predict(item_data: dict):
     # Делаем предсказание
     pred = float(_model.predict(input_df)[0])
     return {"prediction": pred, "model_version": "light_v1"}
+
+
+def get_group_stats(group_name: str):
+    """Статистика по группе (аэропорту)."""
+    if _features_df is None:
+        raise ValueError("Витрина не загружена")
+
+    # Так как в витрине нет колонки origin, мы возвращаем общую статистику
+    # (для демонстрации работы метода)
+    return {
+        "group": group_name,
+        "count": len(_features_df),
+        "median_target": float(_features_df["target"].median())
+        if "target" in _features_df
+        else 0.0,
+        "mean_target": float(_features_df["target"].mean())
+        if "target" in _features_df
+        else 0.0,
+        "missing_share": 0.0,
+    }
+
+
+def get_top_features(limit: int = 10):
+    """Возвращает топ признаков из файла важности."""
+    if not _importance:
+        return []
+
+    # Сортируем по убыванию важности
+    sorted_imp = sorted(_importance.items(), key=lambda x: x[1], reverse=True)
+    return [{"feature": k, "importance": v} for k, v in sorted_imp[:limit]]

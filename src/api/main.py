@@ -28,3 +28,16 @@ def predict_endpoint(item: PredictIn):
     # Передаем данные в сервис
     result = service.predict(item.model_dump())
     return result
+
+
+@app.get("/groups/{name}/stats")
+def group_stats(name: str):
+    try:
+        return service.get_group_stats(name)
+    except Exception:
+        raise HTTPException(status_code=404, detail="Группа не найдена")
+
+
+@app.get("/features/top")
+def top_features(limit: int = 10):
+    return service.get_top_features(limit)
