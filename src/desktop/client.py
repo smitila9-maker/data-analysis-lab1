@@ -1,14 +1,16 @@
 import httpx
+import os
 
 
 class ApiError(Exception):
-    """Собственное исключение для ошибок API."""
-
     pass
 
 
 class ApiClient:
-    def __init__(self, base_url="http://127.0.0.1:8000", timeout=5.0):
+    def __init__(self, base_url=None, timeout=5.0):
+        # Если base_url не передан, берем из окружения или ставим дефолт
+        if base_url is None:
+            base_url = os.getenv("API_URL", "http://127.0.0.1:8000")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
